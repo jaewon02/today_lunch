@@ -1,0 +1,52 @@
+# ===== 비밀값 / 환경변수 =====
+# DB 주소·비밀번호, JWT 키 등. 예시 파일(.env.example)만 올린다.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials
+credentials.json
+.aws/
+
+# ===== 문서 (인프라 이름·내부 정보 포함) =====
+*발표*대본*.md
+*.docx
+*.pptx
+*.pdf
+
+# ===== 배포 설정 (AWS 리소스 이름 포함, 개인 보관용이라 제외) =====
+*.yml
+*.yaml
+.github/
+
+# ===== 로컬 도구 설정 =====
+.claude/
+.vscode/
+.idea/
+*.code-workspace
+
+# ===== Python =====
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# ===== Node / 프론트 빌드 결과 =====
+node_modules/
+dist/
+*.local
+
+# ===== 배포 산출물 / 로그 =====
+deploy.zip
+*.zip
+*.log
+npm-debug.log*
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+desktop.ini

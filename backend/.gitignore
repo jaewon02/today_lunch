@@ -1,0 +1,16 @@
+# 비밀값 (DB 주소·비밀번호, JWT 키)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+*.venv
+.venv/
+__pycache__/
+*.py[cod]
+
+# 배포 산출물 / 로그
+*.zip
+*.log

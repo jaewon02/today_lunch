@@ -1,0 +1,160 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');
+
+:root {
+  --bg: #faf7f2;
+  --surface: #ffffff;
+  --border: #ebe4d8;
+  --text: #2b2520;
+  --muted: #8a7f72;
+  --accent: #e8743b;
+  --accent-soft: #fdeee4;
+  --chip: #f4efe7;
+  --danger: #d0453a;
+  --success: #2f8f5b;
+  --radius: 14px;
+  font-family: 'Noto Sans KR', system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a1714;
+    --surface: #24201c;
+    --border: #3a342d;
+    --text: #f1ebe3;
+    --muted: #a39788;
+    --accent: #f08a52;
+    --accent-soft: #3a2a20;
+    --chip: #2f2a24;
+    --danger: #ef6b60;
+    --success: #5fc48c;
+  }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); }
+h1, h2, h3, p { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+
+.app { max-width: 1120px; margin: 0 auto; padding: 0 16px 48px; }
+
+/* 상단바 */
+.topbar {
+  display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
+  padding: 20px 0; border-bottom: 1px solid var(--border); margin-bottom: 28px;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark { font-size: 32px; }
+.brand h1 { font-size: 20px; }
+.brand p { font-size: 13px; color: var(--muted); }
+.tabs { display: flex; gap: 4px; background: var(--chip); padding: 4px; border-radius: 999px; }
+.tab {
+  border: 0; background: transparent; padding: 8px 16px; border-radius: 999px;
+  cursor: pointer; color: var(--muted); font-weight: 500;
+}
+.tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgb(0 0 0 / 0.08); }
+.auth { margin-left: auto; }
+
+.section-head { margin-bottom: 20px; }
+.section-head h2 { font-size: 24px; }
+.muted { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+/* 버튼 / 입력 */
+.btn {
+  border: 1px solid transparent; border-radius: 10px; padding: 9px 16px;
+  cursor: pointer; font-weight: 500; white-space: nowrap;
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn.primary { background: var(--accent); color: #fff; }
+.btn.ghost { background: transparent; border-color: var(--border); }
+.btn.ghost:hover { background: var(--chip); }
+.btn.danger { background: transparent; border-color: var(--border); color: var(--danger); }
+.btn.sm { padding: 5px 10px; font-size: 13px; }
+
+input, select {
+  border: 1px solid var(--border); background: var(--surface);
+  border-radius: 10px; padding: 9px 12px; min-width: 0;
+}
+input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+.toolbar, .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.row > input, .row > select { flex: 1 1 140px; }
+.toolbar { margin-bottom: 16px; }
+
+/* 카드 */
+.panel {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 20px; display: flex; flex-direction: column; gap: 12px;
+}
+.panel-title { font-size: 16px; }
+
+.notice {
+  padding: 12px 14px; border-radius: 10px; background: var(--chip);
+  color: var(--muted); font-size: 14px; white-space: pre-line;
+}
+.notice.error { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); }
+.notice.success { background: color-mix(in srgb, var(--success) 12%, transparent); color: var(--success); }
+
+/* 주간 메뉴: 일차마다 날짜 제목 + 식당별 박스(가로), 일차 사이 구분선 */
+.week-list { display: flex; flex-direction: column; }
+.wt-day { padding: 20px 0; border-top: 1px solid var(--border); }
+.wt-day:first-child { border-top: 0; padding-top: 0; }
+.wt-date { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+.wt-row {
+  display: grid; gap: 12px;
+  grid-template-columns: repeat(var(--cols), minmax(200px, 1fr));
+  overflow-x: auto;
+}
+.wt-cell {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px; display: flex; flex-direction: column; gap: 8px;
+}
+.wt-cell-rest { font-weight: 700; font-size: 15px; color: var(--accent); }
+.wt-day.today .wt-cell { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.wt-day.today .weekday { color: var(--accent); }
+.weekday { font-size: 22px; font-weight: 700; }
+.weekday.weekend { color: var(--danger); }
+.date { color: var(--muted); font-size: 14px; }
+.badge {
+  align-self: center; background: var(--accent); color: #fff;
+  font-size: 12px; padding: 2px 8px; border-radius: 999px;
+}
+
+@media (max-width: 640px) {
+  .wt-row { grid-template-columns: 1fr; overflow-x: visible; }
+}
+
+.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.chips li { background: var(--chip); padding: 4px 10px; border-radius: 999px; font-size: 14px; }
+.chips.large li { font-size: 16px; padding: 8px 14px; }
+.chips.removable li { display: flex; align-items: center; gap: 4px; }
+.chips.removable button {
+  border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 16px; line-height: 1; padding: 0 2px;
+}
+
+/* 관리 */
+.admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start; }
+.panel.wide { grid-column: 1 / -1; }
+.menu-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.menu-list li {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 10px 0; border-top: 1px solid var(--border);
+}
+.menu-list li:first-child { border-top: 0; }
+.menu-name { flex: 1; }
+.menu-list li.editing input { flex: 1 1 140px; }
+
+/* 로그인 */
+.login-wrap { display: flex; justify-content: center; padding-top: 24px; }
+.panel.login { width: 100%; max-width: 380px; }
+.panel.login label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; }
+
+@media (max-width: 640px) {
+  .topbar { gap: 12px; }
+  .tabs { order: 3; width: 100%; justify-content: space-between; }
+  .tab { flex: 1; padding: 8px 6px; }
+}
+
+.switch { font-size: 14px; color: var(--muted); text-align: center; }
+.link { border: 0; background: none; color: var(--accent); cursor: pointer; font-weight: 500; padding: 0; }
