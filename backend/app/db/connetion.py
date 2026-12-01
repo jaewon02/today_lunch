@@ -8,7 +8,7 @@ Base=declarative_base()
 load_dotenv()
 DATABASEURL=os.getenv("DATABASE_URL")
 
-engine=create_engine(DATABASEURL, echo=True)
+engine=create_engine(DATABASEURL, echo=True, pool_pre_ping=True, pool_recycle=280)
 SessionLocal=sessionmaker(autoflush=False, bind=engine)
 
 class rest(Base):
