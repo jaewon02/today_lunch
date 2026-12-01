@@ -104,8 +104,24 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
 .wt-row {
   display: grid; gap: 12px;
   grid-template-columns: repeat(var(--cols), minmax(200px, 1fr));
-  overflow-x: auto;
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 4px;
+  scrollbar-width: none; /* 스크롤바 숨김 (Firefox) */
 }
+.wt-row::-webkit-scrollbar { display: none; } /* 스크롤바 숨김 (Chrome/Safari) */
+.wt-row > .wt-cell { scroll-snap-align: start; }
+
+/* 좌우 화살표 버튼: 넘길 카드가 있는 쪽에만 표시 */
+.carousel { position: relative; }
+.carousel-btn {
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 1;
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  font-size: 24px; line-height: 1; padding: 0 0 3px; cursor: pointer;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+}
+.carousel-btn:hover { border-color: var(--accent); color: var(--accent); }
+.carousel-btn.prev { left: -14px; }
+.carousel-btn.next { right: -14px; }
 .wt-cell {
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 14px; display: flex; flex-direction: column; gap: 8px;
@@ -123,6 +139,7 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
 
 @media (max-width: 640px) {
   .wt-row { grid-template-columns: 1fr; overflow-x: visible; }
+  .carousel-btn { display: none; }
 }
 
 .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }

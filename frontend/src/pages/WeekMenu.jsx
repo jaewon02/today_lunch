@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api, formatDate, today } from '../api'
 import { Status } from './common'
 
@@ -42,7 +42,7 @@ export default function WeekMenu() {
                   <span className="date">{label}</span>
                   {isToday && <span className="badge">오늘</span>}
                 </div>
-                <div className="wt-row" style={{ '--cols': restNames.length }}>
+                <Carousel cols={restNames.length}>
                   {/* 그날 메뉴가 없는 식당은 칸 자체를 숨김 (열 너비는 --cols로 날짜 간 통일) */}
                   {restNames.filter((n) => byRest[n]).map((n) => (
                     <div key={n} className="wt-cell">
@@ -52,12 +52,50 @@ export default function WeekMenu() {
                       </ul>
                     </div>
                   ))}
-                </div>
+                </Carousel>
               </div>
             )
           })}
         </div>
       )}
     </section>
+  )
+}
+
+// 식당 카드 가로 목록: 스크롤바 대신 좌우 화살표 버튼으로 넘김 (스와이프/트랙패드도 가능)
+function Carousel({ cols, children }) {
+  const ref = useRef(null)
+  const [edge, setEdge] = useState({ start: true, end: true })
+
+  const update = () => {
+    const el = ref.current
+    if (!el) return
+    setEdge({ start: el.scrollLeft <= 1, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 1 })
+  }
+
+  // 크기가 바뀌면 브라우저가 스크롤 위치를 scroll 이벤트 없이 복원하기도 해서, 한 프레임 뒤에 다시 계산
+  useEffect(() => {
+    update()
+    const ro = new ResizeObserver(() => requestAnimationFrame(update))
+    ro.observe(ref.current)
+    for (const card of ref.current.children) ro.observe(card)
+    return () => ro.disconnect()
+  }, [])
+
+  // 보이는 너비의 80%만큼 이동 (카드 일부가 겹쳐 보여 위치를 잃지 않게)
+  const move = (dir) => ref.current.scrollBy({ left: dir * ref.current.clientWidth * 0.8, behavior: 'smooth' })
+
+  return (
+    <div className="carousel">
+      {!edge.start && (
+        <button type="button" className="carousel-btn prev" onClick={() => move(-1)} aria-label="이전 식당">‹</button>
+      )}
+      <div ref={ref} className="wt-row" style={{ '--cols': cols }} onScroll={update}>
+        {children}
+      </div>
+      {!edge.end && (
+        <button type="button" className="carousel-btn next" onClick={() => move(1)} aria-label="다음 식당">›</button>
+      )}
+    </div>
   )
 }
