@@ -5,7 +5,6 @@ from schemas.rest_schemas import restReq, restRes
 from sqlalchemy.orm import Session
 from schemas.menu_schemas import res_menu, req_menu, menu_oneday, menu_resoneday, menuoneorder_req
 from datetime import date
-from schemas.user_schemas import User_req, User_res
 from fastapi.security import OAuth2PasswordRequestForm
 from security import checkhashed_, check_jwt
 from auth.auth import get_current_user
@@ -80,14 +79,6 @@ def post_manymenu(menumany:menuoneorder_req, db: Session=Depends(get_db),current
     if res is None:
         raise HTTPException(status_code=404, detail="찾는 식당이 없습니다.")
     return res
-
-@router.post("/signup")
-def post_singip(userinfo:User_req, db: Session=Depends(get_db)) -> User_res:
-    check_id=rest_db.find_user(userinfo.username, db)
-    if check_id is not None:
-        raise HTTPException(status_code=400, detail="중복된 회원입니다.")
-    res_user=rest_db.put_user(userinfo, db)
-    return res_user
 
 @router.post("/token")
 def post_token(form_date: OAuth2PasswordRequestForm = Depends(), db: Session=Depends(get_db)):

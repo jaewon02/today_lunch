@@ -45,11 +45,7 @@ export default function App() {
           ))}
         </nav>
         <div className="auth">
-          {loggedIn ? (
-            <button className="btn ghost" onClick={logout}>로그아웃</button>
-          ) : (
-            <button className="btn ghost" onClick={() => setTab('admin')}>로그인</button>
-          )}
+          {loggedIn && <button className="btn ghost" onClick={logout}>로그아웃</button>}
         </div>
       </header>
 

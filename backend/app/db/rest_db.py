@@ -4,7 +4,6 @@ from schemas.rest_schemas import restReq, restRes
 from db.connetion import rest, menu, User
 from schemas.menu_schemas import res_menu, req_menu, menu_resoneday, menu_oneday, menuoneorder_req
 from datetime import date, timedelta
-from schemas.user_schemas import User_req, User_res
 from security import hashed_,checkhashed_, check_jwt
 
 rest_list=[restReq]
@@ -115,13 +114,14 @@ def find_user(user_name, db: Session):
         return None
     return uname
 
-def put_user(inuser:User_req, db: Session):
-    result=hashed_(inuser.password)
-    res=User(username=inuser.username, hashed_password=result)
-    db.add(res)
+def ensure_admin(username, hashed_password, db: Session):
+    # 환경변수의 관리자 계정을 DB에 반영 (없으면 생성, 있으면 비밀번호 해시 갱신)
+    admin=find_user(username, db)
+    if admin is None:
+        db.add(User(username=username, hashed_password=hashed_password))
+    else:
+        admin.hashed_password=hashed_password
     db.commit()
-    db.refresh(res)
-    return res
 
 def tokencheck(form_date, db: Session):
     res=find_user(form_date.username, db)

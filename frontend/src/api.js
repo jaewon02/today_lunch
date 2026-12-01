@@ -67,7 +67,6 @@ export const api = {
 
   // 인증
   login: (username, password) => request('/token', { method: 'POST', form: { username, password } }),
-  signup: (username, password) => request('/signup', { method: 'POST', body: { username, password } }),
 
   // 관리 (로그인 필요)
   addRestaurant: (rest_name) => request('/in_rest_name', { method: 'POST', body: { rest_name }, auth: true }),
