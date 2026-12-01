@@ -53,3 +53,6 @@ desktop.ini
 
 # ===== Vercel =====
 .vercel/
+
+# ===== 로컬 SQLite(Turso) 파일 DB =====
+local.db*

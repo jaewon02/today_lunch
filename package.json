@@ -1,0 +1,16 @@
+{
+  "name": "wlq-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:api": "node server/dev.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "hash-wasm": "^4.13.0",
+    "jose": "^6.2.19"
+  }
+}
