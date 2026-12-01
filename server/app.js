@@ -173,6 +173,15 @@ const routes = [
     return toMenu(rows[0])
   }],
 
+  // 지난 날짜 메뉴 삭제: Vercel Cron이 매일 자정쯤 호출 (Authorization: Bearer CRON_SECRET)
+  ['GET', /^\/cron\/cleanup$/, async ({ req }) => {
+    const secret = process.env.CRON_SECRET
+    if (!secret || req.headers.authorization !== `Bearer ${secret}`) throw new HttpError(401, '권한이 없습니다.')
+    const today = seoulToday()
+    const { rowsAffected } = await db.execute({ sql: 'DELETE FROM rest_menu WHERE time < ?', args: [today] })
+    return { deleted: rowsAffected, before: today }
+  }],
+
   // 식당 이름으로 메뉴 1개 추가 (다른 경로와 겹치지 않도록 마지막에 둔다)
   ['POST', /^\/([^/]+)\/menu$/, async ({ req, params, body }) => {
     await requireAdmin(req)
