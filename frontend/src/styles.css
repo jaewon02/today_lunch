@@ -127,6 +127,16 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
   padding: 14px; display: flex; flex-direction: column; gap: 8px;
 }
 .wt-cell-rest { font-weight: 700; font-size: 15px; color: var(--accent); }
+.wt-cell-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+
+/* 식당 가격 */
+.price { font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.panel-title .price { margin-left: 8px; }
+.row > input.price-input { flex: 0 1 150px; }
+.price-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.price-list li { display: flex; align-items: center; gap: 8px; }
+.price-list-name { flex: 1; min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.price-list .price-input { width: 130px; }
 .wt-day.today .wt-cell { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .wt-day.today .weekday { color: var(--accent); }
 .weekday { font-size: 22px; font-weight: 700; }

@@ -70,7 +70,8 @@ export const api = {
   login: (username, password) => request('/token', { method: 'POST', form: { username, password } }),
 
   // 관리 (로그인 필요)
-  addRestaurant: (rest_name) => request('/in_rest_name', { method: 'POST', body: { rest_name }, auth: true }),
+  addRestaurant: (rest_name, price) => request('/in_rest_name', { method: 'POST', body: { rest_name, price }, auth: true }),
+  updateRestPrice: (rest_id, price) => request('/put/rest_price', { method: 'PUT', query: { rest_id }, body: { price }, auth: true }),
   addMenu: (restName, menu_name, time) =>
     request(`/${encodeURIComponent(restName)}/menu`, { method: 'POST', body: { menu_name, time }, auth: true }),
   addMenus: (name, time, menuname) => request('/manymenupost', { method: 'POST', body: { name, time, menuname }, auth: true }),
@@ -91,3 +92,6 @@ export function formatDate(iso) {
   const dt = new Date(y, m - 1, d)
   return { label: `${m}월 ${d}일`, weekday: WEEKDAYS[dt.getDay()], isWeekend: dt.getDay() % 6 === 0 }
 }
+
+// 8000 → "8,000원", 가격 없으면 ''
+export const formatPrice = (p) => (p == null ? '' : `${p.toLocaleString('ko-KR')}원`)

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { api, today } from '../api'
+import { api, formatPrice, today } from '../api'
 import { RestaurantSelect, Status } from './common'
 
 export default function Admin() {
@@ -20,6 +20,7 @@ export default function Admin() {
       </div>
       <div className="admin-grid">
         <AddRestaurant onAdded={loadRestaurants} />
+        <ManagePrices restaurants={restaurants} onSaved={loadRestaurants} />
         <AddMenus restaurants={restaurants} onAdded={() => setMenuVersion((v) => v + 1)} />
         <ManageMenus restaurants={restaurants} version={menuVersion} />
       </div>
@@ -50,16 +51,21 @@ function Message({ msg }) {
   return <div className={`notice ${msg.ok ? 'success' : 'error'}`}>{msg.text}</div>
 }
 
+// 가격 입력값: 빈칸이면 null (가격 없음)
+const toPrice = (v) => (v.trim() === '' ? null : Number(v))
+
 function AddRestaurant({ onAdded }) {
   const [name, setName] = useState('')
+  const [price, setPrice] = useState('')
   const { msg, busy, run } = useSubmit()
 
   const submit = (e) => {
     e.preventDefault()
     const n = name.trim()
     run(async () => {
-      await api.addRestaurant(n)
+      await api.addRestaurant(n, toPrice(price))
       setName('')
+      setPrice('')
       onAdded()
     }, `'${n}' 식당을 추가했어요.`)
   }
@@ -69,10 +75,51 @@ function AddRestaurant({ onAdded }) {
       <h3 className="panel-title">식당 추가</h3>
       <div className="row">
         <input placeholder="식당 이름" value={name} onChange={(e) => setName(e.target.value)} required />
+        <input
+          className="price-input" type="number" min="0" max="1000000" step="100" inputMode="numeric"
+          placeholder="가격(원, 선택)" value={price} onChange={(e) => setPrice(e.target.value)}
+        />
         <button className="btn primary" disabled={busy}>추가</button>
       </div>
       <Message msg={msg} />
     </form>
+  )
+}
+
+// 식당별 1인 가격 수정. 빈칸으로 저장하면 가격 표시가 사라짐
+function ManagePrices({ restaurants, onSaved }) {
+  const [drafts, setDrafts] = useState({})
+  const { msg, busy, run } = useSubmit()
+
+  const valueOf = (r) => drafts[r.id] ?? (r.price == null ? '' : String(r.price))
+  const save = (r) =>
+    run(async () => {
+      await api.updateRestPrice(r.id, toPrice(valueOf(r)))
+      setDrafts(({ [r.id]: _, ...rest }) => rest)
+      onSaved()
+    }, `'${r.rest_name}' 가격을 저장했어요.`)
+
+  return (
+    <div className="panel">
+      <h3 className="panel-title">식당 가격</h3>
+      {restaurants.length === 0 && <p className="muted">등록된 식당이 없어요.</p>}
+      <ul className="price-list">
+        {restaurants.map((r) => (
+          <li key={r.id}>
+            <span className="price-list-name">{r.rest_name}</span>
+            <input
+              className="price-input" type="number" min="0" max="1000000" step="100" inputMode="numeric"
+              placeholder="가격 없음" value={valueOf(r)}
+              onChange={(e) => setDrafts((d) => ({ ...d, [r.id]: e.target.value }))}
+              onKeyDown={(e) => e.key === 'Enter' && save(r)}
+              aria-label={`${r.rest_name} 가격`}
+            />
+            <button className="btn ghost" onClick={() => save(r)} disabled={busy || drafts[r.id] === undefined}>저장</button>
+          </li>
+        ))}
+      </ul>
+      <Message msg={msg} />
+    </div>
   )
 }
 

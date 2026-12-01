@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { api, formatDate, today } from '../api'
+import { api, formatDate, formatPrice, today } from '../api'
 import { RestaurantSelect, Status } from './common'
 
 export default function DateMenu() {
@@ -30,6 +30,7 @@ export default function DateMenu() {
   }, [rest, date])
 
   const { label, weekday } = formatDate(date || today())
+  const restPrice = restaurants?.find((r) => r.rest_name === rest)?.price
 
   return (
     <section>
@@ -47,7 +48,12 @@ export default function DateMenu() {
         <div className="notice">등록된 식당이 없어요. 관리 탭에서 식당을 추가하세요.</div>
       ) : (
         <div className="panel">
-          {rest && <h3 className="panel-title">{rest} · {label} ({weekday})</h3>}
+          {rest && (
+            <h3 className="panel-title">
+              {rest} · {label} ({weekday})
+              {restPrice != null && <span className="price">{formatPrice(restPrice)}</span>}
+            </h3>
+          )}
           <Status loading={loading || !restaurants} error={error} empty={menus?.length === 0} emptyText="이 날짜에 등록된 메뉴가 없어요." />
           {!loading && !error && menus?.length > 0 && (
             <ul className="chips large">

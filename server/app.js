@@ -28,13 +28,20 @@ const isoDate = (v, field) => {
     throw new HttpError(422, `${field}: 날짜 형식(YYYY-MM-DD)이 아닙니다.`)
   return v
 }
+// 가격(원): 비워두면 null, 0 ~ 1,000,000 사이 정수
+const price = (v) => {
+  if (v === undefined || v === null || v === '') return null
+  const n = Number(v)
+  if (!Number.isInteger(n) || n < 0 || n > 1_000_000) throw new HttpError(422, 'price: 0 ~ 1,000,000 사이 숫자를 입력하세요.')
+  return n
+}
 const intParam = (v, field) => {
   if (!/^\d+$/.test(v ?? '')) throw new HttpError(422, `${field}: 숫자가 필요합니다.`)
   return Number(v)
 }
 
 const toMenu = (r) => ({ id: Number(r.id), rest_id: Number(r.rest_id), menu_name: r.menu_name, time: r.time })
-const toRest = (r) => ({ id: Number(r.id), rest_name: r.rest_name })
+const toRest = (r) => ({ id: Number(r.id), rest_name: r.rest_name, price: r.price == null ? null : Number(r.price) })
 const MENU_COLS = 'id, rest_id, menu_name, time'
 
 async function requireAdmin(req) {
@@ -45,13 +52,13 @@ async function requireAdmin(req) {
 const routes = [
   // 조회 (로그인 불필요)
   ['GET', /^\/rest_allname$/, async () => {
-    const { rows } = await db.execute('SELECT id, rest_name FROM rest ORDER BY id')
+    const { rows } = await db.execute('SELECT id, rest_name, price FROM rest ORDER BY id')
     return rows.map(toRest)
   }],
 
   ['GET', /^\/restaurant\/([^/]+)$/, async ({ params }) => {
     const id = intParam(params[0], 'rest_id')
-    const { rows } = await db.execute({ sql: 'SELECT id, rest_name FROM rest WHERE id = ?', args: [id] })
+    const { rows } = await db.execute({ sql: 'SELECT id, rest_name, price FROM rest WHERE id = ?', args: [id] })
     if (!rows.length) throw new HttpError(404, '찾는 식당이 없습니다.')
     return toRest(rows[0])
   }],
@@ -109,10 +116,22 @@ const routes = [
     await requireAdmin(req)
     const name = str(body.rest_name, 'rest_name')
     const { rows } = await db.execute({
-      sql: 'INSERT INTO rest (rest_name) VALUES (?) ON CONFLICT (rest_name) DO NOTHING RETURNING id, rest_name',
-      args: [name],
+      sql: 'INSERT INTO rest (rest_name, price) VALUES (?, ?) ON CONFLICT (rest_name) DO NOTHING RETURNING id, rest_name, price',
+      args: [name, price(body.price)],
     })
     if (!rows.length) throw new HttpError(400, '이미 존재하는 식당입니다.')
+    return toRest(rows[0])
+  }],
+
+  // 식당 가격 수정 (비우면 가격 삭제)
+  ['PUT', /^\/put\/rest_price$/, async ({ req, query, body }) => {
+    await requireAdmin(req)
+    const id = intParam(query.get('rest_id'), 'rest_id')
+    const { rows } = await db.execute({
+      sql: 'UPDATE rest SET price = ? WHERE id = ? RETURNING id, rest_name, price',
+      args: [price(body.price), id],
+    })
+    if (!rows.length) throw new HttpError(404, '찾는 식당이 없습니다.')
     return toRest(rows[0])
   }],
 
