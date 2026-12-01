@@ -198,8 +198,19 @@ export default async function handler(req, res) {
     const params = re.exec(path).slice(1)
     const body = ['POST', 'PUT'].includes(req.method) ? await readBody(req) : {}
     await ensureSchema()
-    send(res, 200, await fn({ req, params, query: url.searchParams, body: body || {} }))
+    const data = await fn({ req, params, query: url.searchParams, body: body || {} })
+    // 조회는 Vercel CDN에 캐시해서 함수·DB를 거치지 않고 바로 응답한다.
+    // 60초가 지나면 이전 응답을 먼저 주고 뒤에서 새로 받아온다 (수정 내용은 1분 안에 반영).
+    // 로그인한 관리자 요청은 항상 최신 데이터를 받도록 캐시하지 않는다.
+    if (req.method === 'GET' && !req.headers.authorization) {
+      res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate')
+      res.setHeader('Vercel-CDN-Cache-Control', 's-maxage=60, stale-while-revalidate=86400')
+    } else {
+      res.setHeader('Cache-Control', 'no-store')
+    }
+    send(res, 200, data)
   } catch (e) {
+    res.setHeader('Cache-Control', 'no-store')
     if (e instanceof HttpError) return send(res, e.status, { detail: e.message })
     console.error(e)
     send(res, 500, { detail: '서버 오류가 발생했습니다.' })

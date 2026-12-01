@@ -33,10 +33,11 @@ async function request(path, { method = 'GET', body, form, auth = false, query }
     headers['Content-Type'] = 'application/json'
     payload = JSON.stringify(body)
   }
-  if (auth) {
-    const token = getToken()
-    if (token) headers.Authorization = `Bearer ${token}`
-  }
+  const token = getToken()
+  // 조회 응답은 CDN에 캐시되므로, 관리자로 로그인한 상태면 캐시를 건너뛰고 최신 데이터를 받는다
+  const fresh = method === 'GET' && token
+  if ((auth || fresh) && token) headers.Authorization = `Bearer ${token}`
+  if (fresh) query = { ...query, _t: Date.now() }
   const qs = query ? '?' + new URLSearchParams(Object.entries(query).filter(([, v]) => v != null && v !== '')) : ''
 
   let res
