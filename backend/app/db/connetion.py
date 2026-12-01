@@ -8,7 +8,13 @@ Base=declarative_base()
 load_dotenv()
 DATABASEURL=os.getenv("DATABASE_URL")
 
-engine=create_engine(DATABASEURL, echo=True, pool_pre_ping=True, pool_recycle=280)
+# DB_SSL=true 이면 TLS로 접속 (TiDB Cloud 등 클라우드 DB는 필수). 로컬 MySQL은 설정하지 않으면 된다.
+connect_args={}
+if os.getenv("DB_SSL", "").lower() == "true":
+    import certifi
+    connect_args={"ssl": {"ca": certifi.where()}}
+
+engine=create_engine(DATABASEURL, echo=True, pool_pre_ping=True, pool_recycle=280, connect_args=connect_args)
 SessionLocal=sessionmaker(autoflush=False, bind=engine)
 
 class rest(Base):
