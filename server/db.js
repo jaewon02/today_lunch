@@ -10,7 +10,8 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS rest (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     rest_name TEXT NOT NULL UNIQUE,
-    price INTEGER
+    price INTEGER,
+    sort_order INTEGER
   )`,
   `CREATE TABLE IF NOT EXISTS rest_menu (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -22,7 +23,10 @@ const SCHEMA = [
 ]
 
 // 이미 만들어진 테이블에 나중에 추가한 컬럼 (SQLite는 ADD COLUMN IF NOT EXISTS가 없어서 중복 오류는 무시)
-const MIGRATIONS = ['ALTER TABLE rest ADD COLUMN price INTEGER']
+const MIGRATIONS = [
+  'ALTER TABLE rest ADD COLUMN price INTEGER',
+  'ALTER TABLE rest ADD COLUMN sort_order INTEGER', // 관리자가 정한 식당 카드 순서
+]
 
 async function migrate() {
   await db.batch(SCHEMA, 'write')

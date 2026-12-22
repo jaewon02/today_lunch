@@ -43,6 +43,8 @@ const intParam = (v, field) => {
 const toMenu = (r) => ({ id: Number(r.id), rest_id: Number(r.rest_id), menu_name: r.menu_name, time: r.time })
 const toRest = (r) => ({ id: Number(r.id), rest_name: r.rest_name, price: r.price == null ? null : Number(r.price) })
 const MENU_COLS = 'id, rest_id, menu_name, time'
+// 식당 순서: 관리자가 정한 순서대로, 순서가 없는 식당(정하기 전 등록분)은 뒤에 등록순
+const REST_ORDER = 'ORDER BY sort_order IS NULL, sort_order, id'
 
 async function requireAdmin(req) {
   if (!(await isAdmin(req))) throw new HttpError(401, '로그인이 필요합니다.')
@@ -52,7 +54,7 @@ async function requireAdmin(req) {
 const routes = [
   // 조회 (로그인 불필요)
   ['GET', /^\/rest_allname$/, async () => {
-    const { rows } = await db.execute('SELECT id, rest_name, price FROM rest ORDER BY id')
+    const { rows } = await db.execute(`SELECT id, rest_name, price FROM rest ${REST_ORDER}`)
     return rows.map(toRest)
   }],
 
@@ -116,11 +118,25 @@ const routes = [
     await requireAdmin(req)
     const name = str(body.rest_name, 'rest_name')
     const { rows } = await db.execute({
-      sql: 'INSERT INTO rest (rest_name, price) VALUES (?, ?) ON CONFLICT (rest_name) DO NOTHING RETURNING id, rest_name, price',
+      // 새 식당은 맨 뒤 순서로
+      sql: `INSERT INTO rest (rest_name, price, sort_order)
+            VALUES (?, ?, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM rest))
+            ON CONFLICT (rest_name) DO NOTHING RETURNING id, rest_name, price`,
       args: [name, price(body.price)],
     })
     if (!rows.length) throw new HttpError(400, '이미 존재하는 식당입니다.')
     return toRest(rows[0])
+  }],
+
+  // 식당 순서 저장: 화면에 보일 순서대로 식당 id 전체 목록을 받는다
+  ['PUT', /^\/put\/rest_order$/, async ({ req, body }) => {
+    await requireAdmin(req)
+    const ids = body.ids
+    if (!Array.isArray(ids) || !ids.length || !ids.every(Number.isInteger) || new Set(ids).size !== ids.length)
+      throw new HttpError(422, 'ids: 식당 id 목록이 올바르지 않습니다.')
+    await db.batch(ids.map((id, i) => ({ sql: 'UPDATE rest SET sort_order = ? WHERE id = ?', args: [i + 1, id] })), 'write')
+    const { rows } = await db.execute(`SELECT id, rest_name, price FROM rest ${REST_ORDER}`)
+    return rows.map(toRest)
   }],
 
   // 식당 가격 수정 (비우면 가격 삭제)

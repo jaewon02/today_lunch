@@ -71,6 +71,7 @@ export const api = {
 
   // 관리 (로그인 필요)
   addRestaurant: (rest_name, price) => request('/in_rest_name', { method: 'POST', body: { rest_name, price }, auth: true }),
+  updateRestOrder: (ids) => request('/put/rest_order', { method: 'PUT', body: { ids }, auth: true }),
   updateRestPrice: (rest_id, price) => request('/put/rest_price', { method: 'PUT', query: { rest_id }, body: { price }, auth: true }),
   addMenu: (restName, menu_name, time) =>
     request(`/${encodeURIComponent(restName)}/menu`, { method: 'POST', body: { menu_name, time }, auth: true }),

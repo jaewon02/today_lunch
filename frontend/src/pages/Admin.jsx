@@ -20,7 +20,7 @@ export default function Admin() {
       </div>
       <div className="admin-grid">
         <AddRestaurant onAdded={loadRestaurants} />
-        <ManagePrices restaurants={restaurants} onSaved={loadRestaurants} />
+        <ManageRestaurants restaurants={restaurants} onSaved={loadRestaurants} />
         <AddMenus restaurants={restaurants} onAdded={() => setMenuVersion((v) => v + 1)} />
         <ManageMenus restaurants={restaurants} version={menuVersion} />
       </div>
@@ -86,13 +86,31 @@ function AddRestaurant({ onAdded }) {
   )
 }
 
-// 식당별 1인 가격 수정. 빈칸으로 저장하면 가격 표시가 사라짐
-function ManagePrices({ restaurants, onSaved }) {
+// 식당 카드 순서(↑ ↓, 누르면 바로 저장)와 1인 가격(빈칸으로 저장하면 가격 표시가 사라짐)
+function ManageRestaurants({ restaurants, onSaved }) {
   const [drafts, setDrafts] = useState({})
+  // 순서를 바꾸면 서버 응답 전에 먼저 화면에 반영하고, 목록을 다시 받아오면 서버 순서로 맞춘다
+  const [ordered, setOrdered] = useState(null)
+  useEffect(() => setOrdered(null), [restaurants])
+  const list = ordered ?? restaurants
   const { msg, busy, run } = useSubmit()
 
+  const move = (index, dir) => {
+    const next = [...list]
+    const [item] = next.splice(index, 1)
+    next.splice(index + dir, 0, item)
+    setOrdered(next)
+    run(async () => {
+      try {
+        await api.updateRestOrder(next.map((r) => r.id))
+      } finally {
+        onSaved() // 실패하면 서버 순서로 되돌림
+      }
+    }, '순서를 저장했어요.')
+  }
+
   const valueOf = (r) => drafts[r.id] ?? (r.price == null ? '' : String(r.price))
-  const save = (r) =>
+  const savePrice = (r) =>
     run(async () => {
       await api.updateRestPrice(r.id, toPrice(valueOf(r)))
       setDrafts(({ [r.id]: _, ...rest }) => rest)
@@ -101,20 +119,25 @@ function ManagePrices({ restaurants, onSaved }) {
 
   return (
     <div className="panel">
-      <h3 className="panel-title">식당 가격</h3>
-      {restaurants.length === 0 && <p className="muted">등록된 식당이 없어요.</p>}
+      <h3 className="panel-title">식당 순서 · 가격</h3>
+      <p className="muted">↑ ↓ 로 메뉴 카드에 보일 순서를 바꿔요.</p>
+      {list.length === 0 && <p className="muted">등록된 식당이 없어요.</p>}
       <ul className="price-list">
-        {restaurants.map((r) => (
+        {list.map((r, i) => (
           <li key={r.id}>
+            <span className="order-btns">
+              <button className="btn ghost icon" onClick={() => move(i, -1)} disabled={busy || i === 0} aria-label={`${r.rest_name} 위로`}>↑</button>
+              <button className="btn ghost icon" onClick={() => move(i, 1)} disabled={busy || i === list.length - 1} aria-label={`${r.rest_name} 아래로`}>↓</button>
+            </span>
             <span className="price-list-name">{r.rest_name}</span>
             <input
               className="price-input" type="number" min="0" max="1000000" step="100" inputMode="numeric"
               placeholder="가격 없음" value={valueOf(r)}
               onChange={(e) => setDrafts((d) => ({ ...d, [r.id]: e.target.value }))}
-              onKeyDown={(e) => e.key === 'Enter' && save(r)}
+              onKeyDown={(e) => e.key === 'Enter' && savePrice(r)}
               aria-label={`${r.rest_name} 가격`}
             />
-            <button className="btn ghost" onClick={() => save(r)} disabled={busy || drafts[r.id] === undefined}>저장</button>
+            <button className="btn ghost" onClick={() => savePrice(r)} disabled={busy || drafts[r.id] === undefined}>저장</button>
           </li>
         ))}
       </ul>

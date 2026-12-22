@@ -137,6 +137,9 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
 .price-list li { display: flex; align-items: center; gap: 8px; }
 .price-list-name { flex: 1; min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .price-list .price-input { width: 130px; }
+.order-btns { display: flex; gap: 2px; }
+.btn.icon { padding: 4px 8px; min-width: 30px; line-height: 1.2; }
+.btn.icon:disabled { opacity: 0.35; cursor: default; }
 .wt-day.today .wt-cell { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .wt-day.today .weekday { color: var(--accent); }
 .weekday { font-size: 22px; font-weight: 700; }
